@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>PromptCost · Workload calculator</title>
+    <style>
+      /* STYLE */
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 21V12M12 21V4M20 21V8"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            /></svg
+          >PromptCost</b
+        ><small>Workload calculator</small>
+      </header>
+      <h1>Price a prompt.</h1>
+      <div class="grid">
+        <section>
+          <div class="row">
+            <h2>Workload</h2>
+            <button id="reset" class="soft">Reset example</button>
+          </div>
+          <label
+            >Prompt<textarea id="prompt" maxlength="200000">
+Review the following customer interviews. Group related feedback into themes, quote the strongest evidence for each theme, and recommend the next three things to test.</textarea>
+          </label>
+          <div class="row">
+            <label
+              >Input tokens<input id="tokens" type="number" min="0" /></label
+            ><label
+              >Output tokens<input
+                id="output"
+                type="number"
+                value="400"
+                min="0"
+            /></label>
+          </div>
+          <small
+            >Typing recounts the prompt using o200k_base. Override input for a
+            measured token count.</small
+          >
+          <div class="row">
+            <label
+              >Requests<input
+                id="calls"
+                type="number"
+                value="10000"
+                min="1" /></label
+            ><label
+              >Cached input (%)<input
+                id="hits"
+                type="number"
+                value="0"
+                min="0"
+                max="100"
+            /></label>
+          </div>
+        </section>
+        <section>
+          <div class="row">
+            <h2>Estimated spend</h2>
+            <button class="soft" id="download">Export CSV</button>
+          </div>
+          <div id="results" class="stack" aria-live="polite"></div>
+          <details>
+            <summary>Edit USD rates per million tokens</summary>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Input</th>
+                    <th>Cached</th>
+                    <th>Output</th>
+                  </tr>
+                </thead>
+                <tbody id="rates"></tbody>
+              </table>
+            </div>
+            <button id="add" class="soft">Add model</button>
+          </details>
+          <small
+            >Illustrative text rates · Check current prices and cache
+            eligibility with your provider. Excludes message framing, tools,
+            cache writes and fees.</small
+          >
+        </section>
+      </div>
+
+      <p id="notice" role="status"></p>
+      <footer>
+        Local processing · No uploads or analytics.
+        <a
+          href="https://github.com/cmadd21mm/promptcost"
+          target="_blank"
+          rel="noreferrer"
+          >Source on GitHub ↗</a
+        >
+      </footer>
+    </main>
+    <script type="module">
+      /* SCRIPT */
+    </script>
+  </body>
+</html>
