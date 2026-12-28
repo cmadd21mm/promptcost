@@ -1,10 +1,16 @@
 # PromptCost
 
-Compare AI model costs locally with token counts, cache scenarios and editable prices.
+**Estimate the cost of an AI workload.** Count prompt tokens and compare model prices with editable rates, output lengths and cache hit percentages.
 
-[**Download PromptCost.html**](https://github.com/cmadd21mm/promptcost/releases/latest/download/PromptCost.html) · Open the file in a current desktop browser. No installation or sign-in required.
+[**Try PromptCost in your browser →**](https://cmadd21mm.github.io/promptcost/) · [All tools](https://cmadd21mm.github.io/)
 
-![PromptCost example](preview.png)
+[Download the standalone HTML](https://github.com/cmadd21mm/promptcost/releases/latest/download/PromptCost.html) for offline use.
+
+![PromptCost walkthrough with sample data](demo.gif)
+
+**Try this** — Set input to 10,000 tokens and compare 0% with 75% cached. For a real estimate, enter measured usage and check rates with your provider.
+
+[View a still screenshot](preview.png)
 
 ## Compare a workload
 
@@ -31,6 +37,12 @@ npm run build
 ```
 
 Open `dist/PromptCost.html`. The root `index.html` is the build template. All runtime code and styles are included in the generated file.
+
+## Related tools
+
+[ContextKit](https://github.com/cmadd21mm/contextkit) · [ModelRace](https://github.com/cmadd21mm/modelrace)
+
+If PromptCost helped you, consider starring this repository so others can find it.
 
 ## Contributing
 
