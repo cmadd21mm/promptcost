@@ -80,18 +80,26 @@ Import now recognizes nested ignore rules. The file picker used to drop secretar
         <div class="controls">
           <button id="import">Import usage CSV</button
           ><input type="file" id="csv" hidden accept=".csv" />
-          <button id="demo" class="soft">Try 3 requests</button
+          <button id="mixed">Audit mixed usage</button
+          ><button id="demo" class="soft">Try 3 requests</button
           ><button class="soft" id="template">Sample CSV</button
           ><button class="soft" hidden id="clear">Use estimate</button>
         </div>
         <p id="actual" role="status"></p>
         <small
-          >One row per call. Include cached tokens in input. Compare one
-          workload against each rate sheet row.</small
+          >Include model and optional date (YYYY-MM-DD) for an audit. Without
+          model, all calls are priced as one hypothetical workload.</small
         >
       </div>
+      <section hidden id="bill">
+        <h2>Invoice review · USD</h2>
+        <strong id="billSummary" role="status"></strong>
+        <p>Highest estimated charges by CSV request number</p>
+        <pre id="largest"></pre>
+        <button id="exportAudit">Download itemized audit</button>
+      </section>
       <div class="heading">
-        <h2>Estimated spend <span>USD</span></h2>
+        <h2 id="chartTitle">Estimated spend</h2>
         <button id="download">Export CSV ↓</button>
       </div>
       <section class="chart">
@@ -103,8 +111,13 @@ Import now recognizes nested ignore rules. The file picker used to drop secretar
       </section>
       <section class="rates">
         <div class="controls">
+          <button class="soft" id="saveHistory">Pin current rates</button
+          ><button class="soft" id="removeHistory">Clear history</button
+          ><small id="history"></small>
+        </div>
+        <div class="controls">
           <label
-            >Rate sheet date <input type="date" id="date" value="2026-01-01"
+            >Rate sheet date <input type="date" id="date" value="2026-12-29"
           /></label>
           <button class="soft" id="saveRates">Save rates</button
           ><button class="soft" id="openRates">Load rates</button

@@ -42,3 +42,20 @@ test("reject impossible counts, incomplete bills and invalid dates", () => {
   assert.throws(() => usage(fixture.replace("0.022", "")));
   assert.throws(() => sheet({ date: "2026-02-29", rates: [["A", 1, 2, 3]] }));
 });
+
+import { audit } from "../core.js";
+import rates from "../rates.json" with { type: "json" };
+test("mixed models and effective dates", () => {
+  const m = usage(
+    readFileSync(new URL("../mixed.csv", import.meta.url), "utf8"),
+  );
+  const r = audit(m, rates);
+  assert.ok(Math.abs(r.total - 0.0235) < 1e-12);
+  assert.ok(Math.abs(m.billed - r.total - 0.0001) < 1e-12);
+  m.requests[0].date = "2026-01-01";
+  assert.throws(() => audit(m, rates), /Missing rate/);
+  const earlier = { date: "2026-01-01", rates: [["GPT-4.1", 0, 0, 0]] };
+  assert.equal(audit(m, rates, [earlier]).entries[0].expected_usd, 0);
+  m.requests[0].model = "unknown";
+  assert.throws(() => audit(m, rates, [earlier]));
+});

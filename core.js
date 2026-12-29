@@ -57,8 +57,12 @@ export function usage(csv) {
     Object.keys(meta.renamedHeaders ?? {}).length
   )
     throw Error("Use the sample CSV headers and 1–100,000 requests.");
+  const tagged = meta.fields.includes("model");
+  if (meta.fields.includes("date") && !tagged)
+    throw Error("Dated usage needs a model column.");
   const billed = meta.fields.includes("billed_usd");
   const result = {
+    requests: tagged ? [] : null,
     input: 0,
     cached: 0,
     output: 0,
@@ -83,6 +87,26 @@ export function usage(csv) {
           (i + 1) +
           ". Cached tokens must be included in input.",
       );
+    if (tagged) {
+      const model = row.model.trim(),
+        date = row.date?.trim();
+      if (
+        !model ||
+        model.length > 120 ||
+        (date !== undefined && !validDate(date))
+      )
+        throw Error(
+          "Missing model or invalid YYYY-MM-DD date on request " + (i + 1),
+        );
+      result.requests.push({
+        model,
+        date,
+        input,
+        output,
+        cached,
+        billed: billed ? Number(row.billed_usd) : null,
+      });
+    }
     result.input += input;
     result.cached += cached;
     result.output += output;
@@ -121,3 +145,57 @@ export function sheet({ date, rates }) {
   }
   return { date, rates };
 }
+
+const validDate = (s) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+  Number.isFinite(Date.parse(s)) &&
+  new Date(s).toISOString().slice(0, 10) === s;
+const normalize = (s) => s.trim().toLowerCase().replace(/ +/g, "-");
+export function audit(m, active, history = []) {
+  const versions = new Map();
+  for (const v of [...history, active]) {
+    const { date, rates } = sheet(v),
+      prices = new Map(rates.map((r) => [normalize(r[0]), r]));
+    if (prices.size !== rates.length)
+      throw Error("Give each model one rate per date.");
+    versions.set(date, prices);
+  }
+  const dates = [...versions.keys()].sort().reverse();
+  let total = 0;
+  const entries = m.requests.map((r, i) => {
+    const date = r.date ? dates.find((d) => d <= r.date) : active.date;
+    const rate = versions.get(date)?.get(normalize(r.model));
+    if (!rate)
+      throw Error(
+        "Missing rate for " +
+          r.model +
+          " on " +
+          (r.date || active.date) +
+          ". Load an applicable rate sheet.",
+      );
+    const cost = priceUsage(rate, r);
+    total += cost.total;
+    return {
+      request: i + 1,
+      model: r.model,
+      day: r.date ?? "",
+      rate_date: date,
+      input: r.input,
+      cached: r.cached,
+      output: r.output,
+      input_rate: rate[1],
+      cached_rate: rate[2],
+      output_rate: rate[3],
+      expected_usd: cost.total,
+      billed_usd: r.billed,
+      overage_usd: r.billed == null ? null : r.billed - cost.total,
+      cache_savings_usd: cost.savings,
+    };
+  });
+  const largest = entries
+    .slice()
+    .sort((a, b) => b.expected_usd - a.expected_usd)
+    .slice(0, 5);
+  return { entries, total, largest };
+}
+export const reportCSV = (rows) => Papa.unparse(rows, { escapeFormulae: true });

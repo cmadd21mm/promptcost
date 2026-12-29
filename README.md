@@ -2,6 +2,16 @@
 
 [Compare token costs](https://cmadd21mm.github.io/promptcost/) · [Use offline](https://github.com/cmadd21mm/promptcost/releases/latest/download/PromptCost.html)
 
+## Find the extra charge
+
+Choose **Audit mixed usage** or open [mixed.csv](mixed.csv). The three fictional requests use three different models. Expected cost is $0.0235. The file bills $0.0236. The itemized audit locates the $0.0001 difference on request 3. The chart separately estimates switching the entire workload to each model at the active rates. Substitutions assume unchanged token counts.
+
+With a model column, each row must match a price. Identifiers ignore case and treat spaces as hyphens. Add an optional date (YYYY-MM-DD) and pin complete rate sheets for earlier periods. Each request uses the latest sheet on or before its date. The editor wins ties. Undated requests use the editor. Missing rates stop the audit. Pinned sheets last for this tab only. Save JSON copies before reloading.
+
+The [bundled reference](rates.json) records standard text prices and source links on the observation date. It makes no claim about earlier prices. Use your actual contract rates for reconciliation. Calculations use floating point and the display rounds to six decimals.
+
+## Compare one workload
+
 How much would a cached prompt actually save? In the calculator, set input to 10,000 tokens, output to 400, requests to 10,000 and cached input to 75%. Use the example rates of \$2, \$0.50 and \$8 per million tokens.
 
 | Component | Tokens across all calls | USD |
@@ -23,7 +33,7 @@ The tokenizer counts prompt text locally using [o200k_base](https://github.com/n
 
 Choose **Try 3 requests** or import [usage.csv](usage.csv). The fictional first request costs (6,000 × 2 + 4,000 × 0.50 + 1,000 × 8) / 1,000,000 = $0.022. The next two cost $0.003 and $0.004. The $0.029 total should match the first GPT-4.1 example rate. Other models show hypothetical differences against the same bill.
 
-Use nonnegative integer input_tokens, cached_tokens and output_tokens. Include cached tokens in input. Supply billed_usd on every row or omit the column. Import one workload per file (10 MB, 100,000 calls maximum). No prompt text or account identifiers are needed. Rates apply uniformly across the file. Split mixed periods before comparing. The sheet date labels your assumptions and does not verify historical prices. Save dated JSON files to reuse earlier rates.
+Use nonnegative integer input_tokens, cached_tokens and output_tokens. Include cached tokens in input. Supply billed_usd on every row or omit the column. For comparisons without a model column, import one workload per file (10 MB, 100,000 calls maximum). No prompt text or account identifiers are needed. Without model tags, comparison rates apply uniformly across the file. The sheet date labels your assumptions and does not verify historical prices. Save dated JSON files to reuse earlier rates.
 
 ## Check the assumptions
 

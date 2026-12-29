@@ -4,11 +4,29 @@ let measured = null,
   source = "",
   revision = 0;
 import { count, estimate, usage, priceUsage, sheet } from "./core.js";
-const defaults = [
-  ["GPT-4.1", 2, 0.5, 8],
-  ["GPT-4.1 mini", 0.4, 0.1, 1.6],
-  ["GPT-4.1 nano", 0.1, 0.025, 0.4],
-];
+import { audit, reportCSV } from "./core.js";
+import initial from "./rates.json";
+import mixed from "./mixed.csv";
+const defaults = initial.rates;
+let versions = [];
+$("date").value = initial.date;
+$("mixed").onclick = () => {
+  revision++;
+  load(mixed, "Mixed example");
+};
+$("saveHistory").onclick = () => {
+  try {
+    const v = readSheet();
+    versions = versions.filter((s) => s.date !== v.date).concat(v);
+    render();
+  } catch (e) {
+    note(e.message);
+  }
+};
+$("removeHistory").onclick = () => {
+  versions = [];
+  render();
+};
 const usd = (x) =>
   "$" +
   x.toLocaleString("en-US", {
@@ -40,6 +58,17 @@ function add(values) {
 }
 function render() {
   summary();
+  $("history").textContent = versions.length
+    ? "Pinned · " +
+      versions
+        .map((v) => v.date)
+        .sort()
+        .join(", ")
+    : "No earlier sheets pinned";
+  $("bill").hidden = true;
+  $("chartTitle").textContent = measured?.requests
+    ? "What if all calls used one model?"
+    : "Estimated spend";
   let panel = $("results");
   panel.replaceChildren();
   $("download").disabled = true;
@@ -53,6 +82,36 @@ function render() {
       ? [m.input, m.output, m.calls, m.input ? (100 * m.cached) / m.input : 0]
       : plan;
     const { date, rates } = readSheet();
+    if (m?.requests) {
+      const run = audit(m, { date, rates }, versions);
+      $("bill").hidden = false;
+      $("billSummary").textContent =
+        "Reconstructed " +
+        usd(run.total) +
+        (m.billed == null
+          ? " · no billed values"
+          : " · billed " +
+            usd(m.billed) +
+            " · billed minus expected " +
+            usd(
+              Math.abs(m.billed - run.total) < 5e-7 ? 0 : m.billed - run.total,
+            ));
+      $("largest").textContent = run.largest
+        .map(
+          (t) =>
+            "#" +
+            t.request +
+            "  " +
+            t.model +
+            " · " +
+            usd(t.expected_usd) +
+            " · rates " +
+            t.rate_date,
+        )
+        .join("\n");
+      $("exportAudit").onclick = () =>
+        save(reportCSV(run.entries), "invoice-review.csv");
+    }
     const rows = rates
       .map((r) => (m ? priceUsage(r, m) : estimate(r, ...args)))
       .sort((a, b) => a.total - b.total);
@@ -101,7 +160,7 @@ function render() {
         usd(rateOut) +
         " out";
       card.append(label);
-      if (m?.billed != null) {
+      if (m?.billed != null && !m.requests) {
         const difference = total - m.billed;
         const delta = document.createElement("strong");
         delta.textContent =
@@ -122,7 +181,7 @@ function render() {
           ...rows.map((r) =>
             [
               date,
-              m ? "usage" : "estimate",
+              m?.requests ? "substitution" : m ? "usage" : "estimate",
               '"' +
                 r.model.replace(/^([\s=+@-])/, "'$1").replaceAll('"', '""') +
                 '"',
