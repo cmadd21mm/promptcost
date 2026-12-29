@@ -13,7 +13,7 @@ How much would a cached prompt actually save? In the calculator, set input to 10
 
 The same calls without caching would cost \$232.00. The \$112.50 difference comes entirely from input. **Cached input** is the share of input tokens billed at the cached rate, even when only part of a request is cached.
 
-![Input and output costs across three example rate cards](preview.png)
+![PromptCost workload settings and stacked input and output costs](preview.png)
 
 Expand **Edit USD rates** to change prices or add a provider. The CSV records rates, counts, component costs and savings. It omits the prompt.
 

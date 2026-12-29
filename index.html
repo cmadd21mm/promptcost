@@ -15,53 +15,55 @@
   <body>
     <main>
       <header>
-        <b
-          ><svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M4 21V12M12 21V4M20 21V8"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              fill="none"
-            /></svg
-          >PromptCost</b
-        ><small>USD · Example rates</small>
+        <h1>
+          <svg aria-hidden="true" width="46" height="46" viewBox="0 0 46 46">
+            <g transform="rotate(-24 23 23)">
+              <rect
+                x="4"
+                y="5"
+                width="23"
+                height="30"
+                rx="11.5"
+                fill="#ff8669"
+              />
+              <rect
+                x="17"
+                y="11"
+                width="23"
+                height="30"
+                rx="11.5"
+                fill="#6546eb"
+              />
+              <path
+                d="M27 11v13a11 11 0 0 1-10 11V22a11 11 0 0 1 10-11"
+                fill="#331e96"
+              />
+            </g></svg
+          >PromptCost
+        </h1>
+        <button id="reset">Reset example</button>
       </header>
-      <h1>Compare costs per workload</h1>
-      <div class="grid">
-        <section>
-          <div class="row">
-            <h2>Workload</h2>
-            <button id="reset" class="soft">Reset example</button>
-          </div>
+      <section class="calculator">
+        <div class="settings">
           <label
             >Prompt<textarea id="prompt" maxlength="200000">
 Review the following customer interviews. Group related feedback into themes, quote the strongest evidence for each theme, and recommend the next three things to test.</textarea>
           </label>
-          <div class="row">
+          <div class="counts">
             <label
-              >Input tokens<input id="tokens" type="number" min="0" /></label
-            ><label
+              >Input tokens<input id="tokens" min="0" type="number"
+            /></label>
+            <label
               >Output tokens<input
                 id="output"
-                type="number"
-                value="400"
                 min="0"
-            /></label>
-          </div>
-          <small
-            ><b id="mode"></b> · Typing recounts the prompt using o200k_base.
-            Override input for a measured token count.</small
-          >
-          <div class="row">
-            <label
-              >Requests<input
-                id="calls"
+                value="400"
                 type="number"
-                value="10000"
-                min="1" /></label
-            ><label
+            /></label>
+            <label
+              >Requests<input id="calls" min="1" value="10000" type="number"
+            /></label>
+            <label
               >Cached input (%)<input
                 id="hits"
                 type="number"
@@ -70,49 +72,54 @@ Review the following customer interviews. Group related feedback into themes, qu
                 max="100"
             /></label>
           </div>
-        </section>
-        <section>
-          <div class="row">
-            <h2>Estimated spend</h2>
-            <button class="soft" id="download">Export CSV</button>
-          </div>
-          <div>
-            <span class="legend">Input</span>
-            <span class="legend output">Output</span>
-          </div>
-          <div id="results" class="stack" aria-live="polite"></div>
-          <details>
-            <summary>Edit USD rates per million tokens</summary>
-            <small class="scroll-hint">Scroll across to edit all rates.</small>
-            <div
-              class="scroll"
-              tabindex="0"
-              role="region"
-              aria-label="Model rates"
-            >
-              <table>
-                <thead>
-                  <tr>
-                    <th>Model</th>
-                    <th>Input</th>
-                    <th>Cached</th>
-                    <th>Output</th>
-                  </tr>
-                </thead>
-                <tbody id="rates"></tbody>
-              </table>
-            </div>
-            <button id="add" class="soft">Add model</button>
-          </details>
-          <small
-            >Illustrative text rates · Check current prices and cache
-            eligibility with your provider. Excludes message framing, tools,
-            cache writes and fees.</small
-          >
-        </section>
+        </div>
+        <small
+          ><b id="mode"></b> · Override input tokens with a measured count.
+          Editing the prompt recounts with o200k_base.</small
+        >
+      </section>
+      <div class="heading">
+        <h2>Estimated spend <span>USD</span></h2>
+        <button id="download">Export CSV ↓</button>
       </div>
-
-      <p id="notice" role="status"></p>
+      <section class="chart">
+        <div class="key">
+          <span class="legend">Input</span
+          ><span class="legend output">Output</span>
+        </div>
+        <div id="results" aria-live="polite"></div>
+      </section>
+      <section class="rates">
+        <details>
+          <summary>Edit USD rates per million tokens</summary>
+          <small class="scroll-hint">Scroll across to edit all rates.</small>
+          <div
+            class="scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Model rates"
+          >
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Input</th>
+                  <th>Cached</th>
+                  <th>Output</th>
+                </tr>
+              </thead>
+              <tbody id="rates"></tbody>
+            </table>
+          </div>
+          <button id="add" class="soft">Add model</button>
+        </details>
+        <small
+          >Illustrative text rates · Check current prices and cache eligibility
+          with your provider. Excludes message framing, tools, cache writes and
+          fees.</small
+        >
+      </section>
+      <p role="status" id="notice"></p>
       <footer>
         Local processing · No uploads or analytics.
         <a
