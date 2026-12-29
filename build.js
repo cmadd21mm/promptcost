@@ -8,7 +8,7 @@ const result = await build({
   minify: true,
   format: "esm",
   target: "es2024",
-  loader: { ".txt": "text" },
+  loader: { ".txt": "text", ".csv": "text" },
   legalComments: "inline",
 });
 const notices = Object.keys(JSON.parse(read("package.json")).dependencies ?? {})

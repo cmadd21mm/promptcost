@@ -47,18 +47,16 @@
         <div class="settings">
           <label
             >Prompt<textarea id="prompt" maxlength="200000">
-Review the following customer interviews. Group related feedback into themes, quote the strongest evidence for each theme, and recommend the next three things to test.</textarea>
+Write a one-sentence changelog entry for these fixes. Mention only changes users can see.
+
+Import now recognizes nested ignore rules. The file picker used to drop secretary.js along with secrets.json. We narrowed that rule and added a list of skipped paths. A file can also be omitted if adding it would exceed the remaining token budget. Users can download their selection and load it after choosing a newer checkout.</textarea>
           </label>
           <div class="counts">
             <label
               >Input tokens<input id="tokens" min="0" type="number"
             /></label>
             <label
-              >Output tokens<input
-                id="output"
-                min="0"
-                value="400"
-                type="number"
+              >Output tokens<input id="output" min="0" value="24" type="number"
             /></label>
             <label
               >Requests<input id="calls" min="1" value="10000" type="number"
@@ -78,6 +76,20 @@ Review the following customer interviews. Group related feedback into themes, qu
           Editing the prompt recounts with o200k_base.</small
         >
       </section>
+      <div class="usage">
+        <div class="controls">
+          <button id="import">Import usage CSV</button
+          ><input type="file" id="csv" hidden accept=".csv" />
+          <button id="demo" class="soft">Try 3 requests</button
+          ><button class="soft" id="template">Sample CSV</button
+          ><button class="soft" hidden id="clear">Use estimate</button>
+        </div>
+        <p id="actual" role="status"></p>
+        <small
+          >One row per call. Include cached tokens in input. Compare one
+          workload against each rate sheet row.</small
+        >
+      </div>
       <div class="heading">
         <h2>Estimated spend <span>USD</span></h2>
         <button id="download">Export CSV ↓</button>
@@ -90,6 +102,14 @@ Review the following customer interviews. Group related feedback into themes, qu
         <div id="results" aria-live="polite"></div>
       </section>
       <section class="rates">
+        <div class="controls">
+          <label
+            >Rate sheet date <input type="date" id="date" value="2026-01-01"
+          /></label>
+          <button class="soft" id="saveRates">Save rates</button
+          ><button class="soft" id="openRates">Load rates</button
+          ><input hidden id="sheet" type="file" accept=".json" />
+        </div>
         <details>
           <summary>Edit USD rates per million tokens</summary>
           <small class="scroll-hint">Scroll across to edit all rates.</small>

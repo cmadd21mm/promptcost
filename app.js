@@ -1,5 +1,9 @@
 import { $, save, note } from "./ui.js";
-import { count, estimate } from "./core.js";
+import sample from "./usage.csv";
+let measured = null,
+  source = "",
+  revision = 0;
+import { count, estimate, usage, priceUsage, sheet } from "./core.js";
 const defaults = [
   ["GPT-4.1", 2, 0.5, 8],
   ["GPT-4.1 mini", 0.4, 0.1, 1.6],
@@ -35,24 +39,34 @@ function add(values) {
   row.insertCell().append(remove);
 }
 function render() {
+  summary();
   let panel = $("results");
   panel.replaceChildren();
   $("download").disabled = true;
   note("");
   try {
-    const args = ["tokens", "output", "calls", "hits"].map(
+    const plan = ["tokens", "output", "calls", "hits"].map(
       (id) => $(id).valueAsNumber,
     );
-    const rows = Array.from($("rates").rows, (row) =>
-      estimate(
-        Array.from(row.querySelectorAll("input"), (e, i) =>
-          i ? e.valueAsNumber : e.value,
-        ),
-        ...args,
-      ),
-    ).sort((a, b) => a.total - b.total);
+    const m = measured;
+    const args = m
+      ? [m.input, m.output, m.calls, m.input ? (100 * m.cached) / m.input : 0]
+      : plan;
+    const { date, rates } = readSheet();
+    const rows = rates
+      .map((r) => (m ? priceUsage(r, m) : estimate(r, ...args)))
+      .sort((a, b) => a.total - b.total);
     if (!rows.length) throw Error("Add a model to compare prices.");
-    for (let { model, total, inputCost, outputCost, savings } of rows) {
+    for (let {
+      model,
+      total,
+      inputCost,
+      outputCost,
+      savings,
+      input: rateIn,
+      cached: rateCache,
+      output: rateOut,
+    } of rows) {
       let card = document.createElement("div");
       card.className = "quote";
       card.innerHTML =
@@ -76,21 +90,45 @@ function render() {
             (savings >= 0 ? " saved" : " extra") +
             " with caching"
           : "");
+
+      const label = document.createElement("small");
+      label.textContent =
+        "Per million · " +
+        usd(rateIn) +
+        " in / " +
+        usd(rateCache) +
+        " cached / " +
+        usd(rateOut) +
+        " out";
+      card.append(label);
+      if (m?.billed != null) {
+        const difference = total - m.billed;
+        const delta = document.createElement("strong");
+        delta.textContent =
+          Math.abs(difference) < 0.0000005
+            ? "Matches bill to $0.000001"
+            : usd(Math.abs(difference)) +
+              (difference > 0 ? " above" : " below") +
+              " bill";
+        card.append(delta);
+      }
       panel.append(card);
     }
     $("download").disabled = false;
     $("download").onclick = () =>
       save(
         [
-          "model,calls,input_tokens,output_tokens,cached_percent,input_rate_per_million,cached_rate_per_million,output_rate_per_million,input_usd,output_usd,total_usd,uncached_usd,savings_usd",
+          "rate_sheet_date,mode,model,calls,total_input_tokens,total_output_tokens,cached_percent,input_rate_per_million,cached_rate_per_million,output_rate_per_million,input_usd,output_usd,total_usd,uncached_usd,savings_usd,billed_usd,difference_usd",
           ...rows.map((r) =>
             [
+              date,
+              m ? "usage" : "estimate",
               '"' +
                 r.model.replace(/^([\s=+@-])/, "'$1").replaceAll('"', '""') +
                 '"',
               args[2],
-              args[0],
-              args[1],
+              args[0] * (m ? 1 : args[2]),
+              args[1] * (m ? 1 : args[2]),
               args[3],
               r.input,
               r.cached,
@@ -100,6 +138,8 @@ function render() {
               r.total,
               r.base,
               r.savings,
+              m?.billed ?? "",
+              m?.billed != null ? r.total - m.billed : "",
             ].join(","),
           ),
         ].join("\r\n"),
@@ -116,6 +156,93 @@ function recount() {
 $("prompt").oninput = recount;
 $("tokens").oninput = () => {
   $("mode").textContent = "Manual token count";
+};
+function readSheet() {
+  return sheet({
+    date: $("date").value,
+    rates: Array.from($("rates").rows, (row) =>
+      Array.from(row.querySelectorAll("input"), (e, i) =>
+        i ? e.valueAsNumber : e.value,
+      ),
+    ),
+  });
+}
+function summary() {
+  const m = measured;
+  $("clear").hidden = !m;
+  $("actual").textContent = m
+    ? source +
+      " · " +
+      m.calls +
+      " calls · " +
+      m.input +
+      " input (" +
+      m.cached +
+      " cached) · " +
+      m.output +
+      " output" +
+      (m.billed != null ? " · billed " + usd(m.billed) : "") +
+      " · " +
+      (m.input / m.calls).toFixed(1) +
+      " input per call vs " +
+      $("tokens").value +
+      " planned. Pricing uses imported counts."
+    : "Pricing uses the estimate above.";
+}
+function load(text, label) {
+  measured = usage(text);
+  source = label;
+  render();
+}
+$("demo").onclick = () => {
+  revision++;
+  load(sample, "Fictional sample");
+};
+$("clear").onclick = () => {
+  revision++;
+  measured = null;
+  render();
+};
+$("template").onclick = () => save(sample, "usage.csv");
+$("import").onclick = () => $("csv").click();
+$("csv").onchange = async (e) => {
+  const id = ++revision,
+    file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 10e6) throw Error("Use a CSV under 10 MB.");
+    const text = await file.text();
+    if (id === revision) load(text, file.name);
+  } catch (err) {
+    if (id === revision) note(err.message + " Previous workload retained.");
+  }
+};
+$("saveRates").onclick = () => {
+  try {
+    save(
+      JSON.stringify(readSheet(), null, 2),
+      "rates-" + $("date").value + ".json",
+    );
+  } catch {
+    note("Check the rate date, names and values.");
+  }
+};
+$("openRates").onclick = () => $("sheet").click();
+$("sheet").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    if (f.size > 1e6) throw Error();
+    const data = sheet(JSON.parse(await f.text()));
+    $("date").value = data.date;
+    $("rates").replaceChildren();
+    data.rates.forEach(add);
+    render();
+  } catch {
+    note("Could not load that rate sheet. Check the date and values.");
+  }
 };
 document.oninput = render;
 $("reset").onclick = () => location.reload();

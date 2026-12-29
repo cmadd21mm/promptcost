@@ -19,6 +19,12 @@ Expand **Edit USD rates** to change prices or add a provider. The CSV records ra
 
 The tokenizer counts prompt text locally using [o200k_base](https://github.com/niieani/gpt-tokenizer). For another tokenizer, enter the measured input count after pasting. Editing the prompt resets that count.
 
+## Reconcile a usage export
+
+Choose **Try 3 requests** or import [usage.csv](usage.csv). The fictional first request costs (6,000 × 2 + 4,000 × 0.50 + 1,000 × 8) / 1,000,000 = $0.022. The next two cost $0.003 and $0.004. The $0.029 total should match the first GPT-4.1 example rate. Other models show hypothetical differences against the same bill.
+
+Use nonnegative integer input_tokens, cached_tokens and output_tokens. Include cached tokens in input. Supply billed_usd on every row or omit the column. Import one workload per file (10 MB, 100,000 calls maximum). No prompt text or account identifiers are needed. Rates apply uniformly across the file. Split mixed periods before comparing. The sheet date labels your assumptions and does not verify historical prices. Save dated JSON files to reuse earlier rates.
+
 ## Check the assumptions
 
 The starting rates are editable examples from the [GPT-4.1](https://developers.openai.com/api/docs/models/gpt-4.1), [mini](https://developers.openai.com/api/docs/models/gpt-4.1-mini) and [nano](https://developers.openai.com/api/docs/models/gpt-4.1-nano) price tables. Check availability, current rates and cache eligibility before budgeting. The calculator assumes the same token counts across models. It excludes chat formatting, cache writes, hidden reasoning, tools, tiered pricing and taxes. Reloading clears changes.

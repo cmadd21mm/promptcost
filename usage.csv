@@ -1,0 +1,4 @@
+input_tokens,cached_tokens,output_tokens,billed_usd
+10000,4000,1000,0.022
+2000,2000,250,0.003
+1000,0,250,0.004
