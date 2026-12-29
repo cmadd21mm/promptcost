@@ -26,5 +26,16 @@ export function estimate(
       out * output) *
       calls) /
     1e6;
-  return { model, total, base };
+  const outputCost = (out * output * calls) / 1e6;
+  return {
+    model,
+    total,
+    base,
+    input,
+    cached,
+    output,
+    outputCost,
+    inputCost: total - outputCost,
+    savings: base - total,
+  };
 }

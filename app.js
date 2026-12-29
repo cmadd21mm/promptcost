@@ -52,24 +52,37 @@ function render() {
       ),
     ).sort((a, b) => a.total - b.total);
     if (!rows.length) throw Error("Add a model to compare prices.");
-    for (let { model, total, base } of rows) {
+    for (let { model, total, inputCost, outputCost, savings } of rows) {
       let card = document.createElement("div");
       card.className = "quote";
       card.innerHTML =
-        '<h3></h3><div class="big"></div><div class="track"><div></div></div><small></small>';
+        '<h3></h3><div class="big"></div><div class="track"><div></div><div></div></div><small></small>';
       card.children[0].textContent = model;
       card.children[1].textContent = usd(total);
       card.querySelector(".track div").style.width =
-        (100 * total) / (rows.at(-1).total || 1) + "%";
+        (100 * inputCost) / (rows.at(-1).total || 1) + "%";
+      card.querySelector(".track div:last-child").style.width =
+        (100 * outputCost) / (rows.at(-1).total || 1) + "%";
       card.lastChild.textContent =
-        usd(total / args[2]) + " per call · " + usd(base) + " without caching";
+        usd(inputCost) +
+        " input + " +
+        usd(outputCost) +
+        " output · " +
+        usd(total / args[2]) +
+        " per call" +
+        (args[3]
+          ? " · " +
+            usd(Math.abs(savings)) +
+            (savings >= 0 ? " saved" : " extra") +
+            " with caching"
+          : "");
       panel.append(card);
     }
     $("download").disabled = false;
     $("download").onclick = () =>
       save(
         [
-          "model,calls,input_tokens,output_tokens,cached_percent,total_usd,uncached_usd",
+          "model,calls,input_tokens,output_tokens,cached_percent,input_rate_per_million,cached_rate_per_million,output_rate_per_million,input_usd,output_usd,total_usd,uncached_usd,savings_usd",
           ...rows.map((r) =>
             [
               '"' +
@@ -79,8 +92,14 @@ function render() {
               args[0],
               args[1],
               args[3],
+              r.input,
+              r.cached,
+              r.output,
+              r.inputCost,
+              r.outputCost,
               r.total,
               r.base,
+              r.savings,
             ].join(","),
           ),
         ].join("\r\n"),
@@ -92,8 +111,12 @@ function render() {
 }
 function recount() {
   $("tokens").value = count($("prompt").value);
+  $("mode").textContent = "Counted from text";
 }
 $("prompt").oninput = recount;
+$("tokens").oninput = () => {
+  $("mode").textContent = "Manual token count";
+};
 document.oninput = render;
 $("reset").onclick = () => location.reload();
 $("add").onclick = () => {

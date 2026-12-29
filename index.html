@@ -26,9 +26,9 @@
               fill="none"
             /></svg
           >PromptCost</b
-        ><small>Workload calculator</small>
+        ><small>USD · Example rates</small>
       </header>
-      <h1>Price a prompt.</h1>
+      <h1>Compare costs per workload</h1>
       <div class="grid">
         <section>
           <div class="row">
@@ -51,8 +51,8 @@ Review the following customer interviews. Group related feedback into themes, qu
             /></label>
           </div>
           <small
-            >Typing recounts the prompt using o200k_base. Override input for a
-            measured token count.</small
+            ><b id="mode"></b> · Typing recounts the prompt using o200k_base.
+            Override input for a measured token count.</small
           >
           <div class="row">
             <label
@@ -76,10 +76,20 @@ Review the following customer interviews. Group related feedback into themes, qu
             <h2>Estimated spend</h2>
             <button class="soft" id="download">Export CSV</button>
           </div>
+          <div>
+            <span class="legend">Input</span>
+            <span class="legend output">Output</span>
+          </div>
           <div id="results" class="stack" aria-live="polite"></div>
           <details>
             <summary>Edit USD rates per million tokens</summary>
-            <div class="scroll">
+            <small class="scroll-hint">Scroll across to edit all rates.</small>
+            <div
+              class="scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Model rates"
+            >
               <table>
                 <thead>
                   <tr>
